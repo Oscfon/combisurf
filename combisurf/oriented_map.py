@@ -1391,7 +1391,7 @@ class OrientedMap:
 
     def faces(self):
         r"""
-        Return the list of edges as lists of half-edges.
+        Return the list of faces as lists of half-edges.
 
         EXAMPLES::
 
@@ -2733,7 +2733,7 @@ class OrientedMap:
             for y in range(nq):
                 if qfp[y] != -1:
                     fp_new[relabelling[y]] = relabelling[qfp[y]]
-            quad = OrientedMap(fp=fp_new, mutable=True, check=check)
+            quad = QuadSystem(fp=fp_new, mutable=True, check=check)
 
         if not mutable:
             quad.set_immutable()

@@ -240,28 +240,74 @@ def has_bracket_at_start(s, turn, d):
     return None
 
 
-
-class QuadSystem:
-
+class QuadSystem(OrientedMap):
     r"""
-    A quadsystem associated to an oriented map.
-
-    A quadsystem is a reduced form of a map with two vertices and such that all faces have degree 4. The quadsystem is given as the corresponding map and the projection from the original map to the quadsystem.
-
+        A quad system is a map with two vertices of degree 4*g and where every face has degree 4.
     """
 
-    def __init__(self, m, forest=None, coforest=None, mutable=False, check=True):
+    def __init__(self, *args):
+        super().__init__(*args)
+        self._rotate_list = []
+        for h in self._quad.half_edges():
+            self._rotate_list.append([h])
+            current = self._vp[h]
+            while current != h:
+                res[h].append(current)
+                current = self._vp[current]
+        self._turn = list(self._quad.half_edges())
+        label = 0
+        for v in self._quad.vertices(): # we label each edge with a integer such that the difference between label[e] and label[e'] is the number of turns between e and e'.
+            for e in v:
+                self._turn[e] = label
+                label += 1
+    
+    def _check(self):
+        self.super()._check()
+        for face in self.faces():
+            if len(face) != 4:
+                raise ValueError(f"face {face} has degree {len(face)} but should have degree 4")
+        for vertex in self.vertex():
+            if len(vertex) != 4 * self._genus():
+                raise ValueError(f"vertex {vertex} has degree {len(face)} but should have degree at least {4 * self._genus()}")
+
+    def turn_around_vertex(self, h0, h1):
+        r"""
+        Compute the number of turn from dart h0 to dart h1 around a vertex.
+        """
+        l0 = self._turn[h0]
+        l1 = self._turn[h1]
+        if l0 // (4 * self._genus) != l1 // (4 * self._genus):
+            raise ValueError(f"the two half_edges {h0} and {h1} do not belong to the same vertex")
+        nl0 = l0 % (4 * self._genus)
+        nl1 = l1 % (4 * self._genus)
+        if nl0 <= nl1:
+            return nl1 - nl0
+        else:
+            return 4 * self._genus + nl1 - nl0
+
+
+class QuadSystemReduction:
+
+    r"""
+    The projection from an OrientedMap to a QuadSystem.
+
+    If only m is provided, it will give compute a QuadSystem with two vertices.
+    """
+
+    def __init__(self, m, quad_system=None, proj=None, check=True):
         r"""
         INPUT:
 
         - ``m`` -- the original oriented map
 
-        - ``treecotree`` -- ``None`` or the tree-cotree decomposition used to construct the quadsystem
+        - ``quad_system`` -- ``None`` or the quad_system at the end of the projection
+
+        - proj -- ``None`` or the projection from ``m`` to ``proj``
 
         - ``check`` (boolean, default ``True``) -- whether to perform consistency checks of
           the data
         """
-
+        
         if check:
             m._check()
             m._assert_connected()
@@ -271,26 +317,19 @@ class QuadSystem:
                 raise ValueError("cannot look for homotopy in genus 0")
             elif m.genus() == 1:
                 raise ValueError("quad systems are not effective in genus 1")
-            # TODO: we should check that forest and coforest are both forest and coforest if provided.
-        
-        if m.is_mutable():
-            m = m.copy(mutable=False)
-        
-        self._origin_map = m
-        self._genus = m.genus()
 
-        quad, proj = m.quad_system(forest=forest, coforest=coforest, relabel=True, mapping=True, mutable=mutable, check=check)
+        self._origin_map = m.copy(mutable=False)
+        
+        if quad_system is None or proj is None:
+            quad_system, proj = m.quad_system(relabel=True, mapping=True, mutable=False, check=check)
+        else:
+            if check:
+                if not isinstance(quad_system, QuadSystem):
+                    raise ValueError(f"the quad_system {quad_system} must be a quad_system")
+                quad_system._check()
 
-        self._quad = quad
+        self._quad_system = quad_system
         self._proj = proj
-
-        self._turn = list(self._quad.half_edges())
-        label = 0
-        for v in self._quad.vertices(): # we label each edge with a integer such that the difference between label[e] and label[e'] is the number of turns between e and e'.
-            for e in v:
-                self._turn[e] = label
-                label += 1
-
 
     def _check(self):
         self._origin_map._check()
@@ -303,37 +342,6 @@ class QuadSystem:
 
     def __repr__(self, *args, **kwds):
         return self._quad.__repr__(*args, **kwds)
-
-    def turn(self, h1, h2):
-        r"""
-        Compute the number of turns from ``h1`` to ``h2`` around a vertex. Raise an error if ``h1`` and ``h2``do not belong to the same vertex. 
-        """
-        l1 = self._turn[h1]
-        l2 = self._turn[h2]
-        if l1 // (4 * self._genus) != l2 // (4 * self._genus):
-            raise ValueError(f"the two half_edges {h1} and {h2} do not belong to the same vertex")
-        nl1 = l1 % (4 * self._genus)
-        nl2 = l2 % (4 * self._genus)
-        if nl1 <= nl2:
-            return nl2 - nl1
-        else:
-            return 4 * self._genus + nl2 - nl1
-
-
-    def rotate_list(self):
-        r"""
-        Compute the rotate_list of the quadsystem, i.e. the list ``rotate`` such that ``rotate[e][t]`` is the half-edge obtained in the quadsystem by turning ``t`` time around a vertex starting from the half-edge ``e``.
-        """
-        res = []
-        d = 4 * self._genus
-        for h in self._quad.half_edges():
-            res.append([])
-            current = h
-            for _ in range(d):
-                res[h].append(current)
-                current = self._quad._vp[current]
-        return res
-            
 
 
 
@@ -1097,7 +1105,7 @@ class StarShapedSpace:
         Test whether the star shaped space contains the edge ``edge`` at vertex ``vertex``.
         """
         if vertex >= len(self._vertices):
-            raise ValueError(f"there is no vertex {vertex} in {self}")
+            raise ValueError(f"there is no vertex {vertex} in the StarShapedSpace")
         result = False
         for elt in self._outedges[vertex]:
             if elt[0] == edge:
