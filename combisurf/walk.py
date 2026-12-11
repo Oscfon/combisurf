@@ -26,7 +26,7 @@ This module introduce one class: :class:`Walk`.
 # TODO : Mettre les notations cohérentes avec oriented map : possibilité de string et 2i -> i // 2i+1 -> ~i
 
 
-from combisurf import OrientedMap, QuadSystem, Geodesic, StarShapedSpace
+from combisurf import OrientedMap, QuadSystem, Geodesic, StarShapedSpace, QuadSystemReduction
 from combisurf.word import word_is_factor, word_string, word_init
 
 class Walk:
