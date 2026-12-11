@@ -912,7 +912,7 @@ class LazyGeodesic:
             h0 = geo[0]
             for index in range(1, len(geo)):
                 h1 = geo[index]
-                turn_add_at_end(self._turn_sequence, Q.turn_around_vertex(Q._quad._ep(h0), h1), 1)
+                turn_add_at_end(self._turn_sequence, Q.turn_around_vertex(Q._ep(h0), h1), 1)
                 h0 = h1
         else:
             if check:
