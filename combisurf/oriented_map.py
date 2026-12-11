@@ -2733,7 +2733,7 @@ class OrientedMap:
             for y in range(nq):
                 if qfp[y] != -1:
                     fp_new[relabelling[y]] = relabelling[qfp[y]]
-            quad = QuadSystem(fp=fp_new, mutable=True, check=check)
+            quad = OrientedMap(fp=fp_new, mutable=True, check=check)
 
         if not mutable:
             quad.set_immutable()

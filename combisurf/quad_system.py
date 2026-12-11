@@ -245,30 +245,40 @@ class QuadSystem(OrientedMap):
         A quad system is a map with two vertices of degree 4*g and where every face has degree 4.
     """
 
-    def __init__(self, *args):
-        super().__init__(*args)
-        self._rotate_list = []
-        for h in self._quad.half_edges():
+    def __init__(self, vp=None, fp=None, check=True):
+        # We should have a way to define a QuadSystem directly from an OrientedMap 
+        super().__init__(vp=vp, fp=fp, mutable=False, check=False) # cannot maintain mutable QuadSystem
+        self._rotate_list = [] # work only if the OrientedMap is relabelled. Should rise an Exception for that.
+        for h in self.half_edges():
             self._rotate_list.append([h])
             current = self._vp[h]
             while current != h:
-                res[h].append(current)
+                self._rotate_list[h].append(current)
                 current = self._vp[current]
-        self._turn = list(self._quad.half_edges())
+        self._turn = list(self.half_edges())
         label = 0
-        for v in self._quad.vertices(): # we label each edge with a integer such that the difference between label[e] and label[e'] is the number of turns between e and e'.
+        for v in self.vertices(): # we label each edge with a integer such that the difference between label[e] and label[e'] is the number of turns between e and e'.
             for e in v:
                 self._turn[e] = label
                 label += 1
+        self._genus = 1 - self.euler_characteristic()//2
+        if check:
+            self._check()
+        
     
-    def _check(self):
-        self.super()._check()
+    def _check(self, error=RuntimeError):
+        super()._check(error)
+        if self.euler_characteristic() != 2 - 2*self._genus:
+            raise ValueError("the genus is not related to the Euler characteristic")
         for face in self.faces():
             if len(face) != 4:
                 raise ValueError(f"face {face} has degree {len(face)} but should have degree 4")
-        for vertex in self.vertex():
-            if len(vertex) != 4 * self._genus():
+        for vertex in self.vertices():
+            if len(vertex) != 4 * self.genus():
                 raise ValueError(f"vertex {vertex} has degree {len(face)} but should have degree at least {4 * self._genus()}")
+
+    def genus(self):
+        return self._genus
 
     def turn_around_vertex(self, h0, h1):
         r"""
@@ -276,7 +286,7 @@ class QuadSystem(OrientedMap):
         """
         l0 = self._turn[h0]
         l1 = self._turn[h1]
-        if l0 // (4 * self._genus) != l1 // (4 * self._genus):
+        if l0 // (4 * self.genus()) != l1 // (4 * self.genus()):
             raise ValueError(f"the two half_edges {h0} and {h1} do not belong to the same vertex")
         nl0 = l0 % (4 * self._genus)
         nl1 = l1 % (4 * self._genus)
@@ -302,7 +312,7 @@ class QuadSystemReduction:
 
         - ``quad_system`` -- ``None`` or the quad_system at the end of the projection
 
-        - proj -- ``None`` or the projection from ``m`` to ``proj``
+        - proj -- ``None`` or the projection from ``m`` to ``quad_system``
 
         - ``check`` (boolean, default ``True``) -- whether to perform consistency checks of
           the data
@@ -335,13 +345,13 @@ class QuadSystemReduction:
         self._origin_map._check()
         if self._genus < 2:
             raise ValueError(f"quad system {self} has genus {self._genus} but it should be at least 2")
-        self._quad._check()
+        self._quad_system._check()
 
     def __eq__(self, other):
-        return (self._origin_map == other._origin_map) and (self._quad == other._quad) and (self._proj == other._proj)
+        return (self._origin_map == other._origin_map) and (self._quad_system == other._quad_system) and (self._proj == other._proj)
 
     def __repr__(self, *args, **kwds):
-        return self._quad.__repr__(*args, **kwds)
+        return QuadSystemReduction(self._origin_map.__repr__(*args, **kwds), self._quad_system.__repr__(*args, **kwds), self._proj)
 
 
 
@@ -366,13 +376,14 @@ class Geodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
             sage: TestSuite(p).run()
         """
-        self._quadsystem = Q
+        self._quad_system = Q.copy(mutable=False)
         if geo == None or not geo:
             self._geodesic = deque([])
             self._turn_sequence = deque([])
@@ -384,7 +395,7 @@ class Geodesic:
             h0 = geo[0]
             for index in range(1, len(geo)):
                 h1 = geo[index]
-                turn_add_at_end(self._turn_sequence, Q.turn(Q._quad._ep(h0), h1), 1)
+                turn_add_at_end(self._turn_sequence, Q.turn_around_vertex(Q._ep(h0), h1), 1)
                 h0 = h1
         else:
             if check:
@@ -413,7 +424,7 @@ class Geodesic:
             cur_turn = 0
             cur_in_turn = 0
             for i in range(len(self._geodesic)-1):
-                real_turn = self._quadsystem.turn(self._quadsystem._quad._ep(self._geodesic[i]), self._geodesic[i+1])
+                real_turn = self._quad_system.turn_around_vertex(self._quad_system._ep(self._geodesic[i]), self._geodesic[i+1])
                 if real_turn == 0:
                     raise ValueError(f"geodesic {self} has a spur after {self._geodesic[i]}")
                 if real_turn != self._turn_sequence[cur_turn][0]:
@@ -426,7 +437,7 @@ class Geodesic:
 
             
     def __eq__(self, other):
-        return (self._quadsystem == other._quadsystem) and (self._geodesic == other._geodesic)
+        return (self._quad_system == other._quad_system) and (self._geodesic == other._geodesic)
 
     def __repr__(self, *args, **kwds):
         return f"Geodesic \"{self._geodesic}\" with turns \"{self._turn_sequence}\""
@@ -439,7 +450,8 @@ class Geodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
@@ -457,7 +469,8 @@ class Geodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
@@ -477,7 +490,8 @@ class Geodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
@@ -508,14 +522,14 @@ class Geodesic:
             Geodesic "deque([4, 11, 2])" with turns "deque([(7, 1), (2, 1)])"
         """
 
-        Q = self._quadsystem._quad
+        Q = self._quad_system
         fp = Q.face_permutation(copy=False)
-        d = 4 * self._quadsystem._genus
+        d = 4 * self._quad_system.genus()
         if len(self._geodesic) == 0:
             self._geodesic.append(e)
         else:
             pre = self._geodesic[-1]
-            newturn = self._quadsystem.turn(Q._ep(pre), e)
+            newturn = Q.turn_around_vertex(Q._ep(pre), e)
             bracket = has_bracket_at_end(self._turn_sequence, newturn, d)
             
             if newturn == 0: #spur
@@ -537,7 +551,8 @@ class Geodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
@@ -568,14 +583,14 @@ class Geodesic:
             Geodesic "deque([0, 13, 4])" with turns "deque([(2, 1), (7, 1)])"
         """
         
-        Q = self._quadsystem._quad
+        Q = self._quad_system
         fp = Q.face_permutation(copy=False)
-        d = 4 * self._quadsystem._genus
+        d = 4 * self._quad_system.genus()
         if len(self._geodesic) == 0:
             self._geodesic.appendleft(e)
         else:
             pre = self._geodesic[0]
-            newturn = self._quadsystem.turn(Q._ep(e), pre)
+            newturn = Q.turn_around_vertex(Q._ep(e), pre)
             bracket = has_bracket_at_start(self._turn_sequence, newturn, d)
             
             if newturn == 0: #spur
@@ -597,7 +612,8 @@ class Geodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q, [5, 12, 1, 4])
@@ -606,14 +622,14 @@ class Geodesic:
             Geodesic "deque([12, 1])" with turns "deque([(6, 1)])"
         """
 
-        Q = self._quadsystem._quad
+        Q = self._quad_system
         fp = Q.face_permutation(copy=False)
-        d = 4 * self._quadsystem._genus
+        d = 4 * self._quad_system.genus()
         geo = self._geodesic
         s = self._turn_sequence
         if len(geo) == 0 or len(geo) % 2 == 1:
             return
-        first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
+        first_turn = Q.turn_around_vertex(Q._ep(geo[-1]), geo[0])
         
         while first_turn == 0 and geo: #spur
             geo.pop()
@@ -621,7 +637,7 @@ class Geodesic:
             turn_remove_at_end(s)
             turn_remove_at_start(s)
             if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
+                first_turn = Q.turn_around_vertex(Q._ep(geo[-1]), geo[0])
 
         bracket_at_end = has_bracket_at_end(s, first_turn, d)
         bracket_at_start = has_bracket_at_start(s, first_turn, d)
@@ -694,7 +710,8 @@ class Geodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q, [7, 4])
@@ -703,10 +720,10 @@ class Geodesic:
             Geodesic "deque([14, 9])" with turns "deque([(6, 1)])"
         """
 
-        Q = self._quadsystem._quad
+        Q = self._quad_system
         fp = Q.face_permutation(copy=False)
         vp = Q.vertex_permutation(copy=False)
-        d = 4 * self._quadsystem._genus
+        d = 4 * self._quad_system.genus()
         geo = self._geodesic
         s = self._turn_sequence
         
@@ -715,7 +732,7 @@ class Geodesic:
         elif len(geo) == 0:
             return
             
-        first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
+        first_turn = Q.turn_around_vertex(Q._ep(geo[-1]), geo[0])
         
         if first_turn == 2 and len(s) == 1 and s[0][0] == 2: # whole geodesic of turn 2
             l = deque([])
@@ -866,13 +883,14 @@ class LazyGeodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, LazyGeodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = LazyGeodesic(Q)
             sage: TestSuite(p).run()
         """
-        self._quadsystem = Q
+        self._quad_system = Q
         if geo == None or not geo:
             self._first = None
             self._last = None
@@ -886,7 +904,7 @@ class LazyGeodesic:
             h0 = geo[0]
             for index in range(1, len(geo)):
                 h1 = geo[index]
-                turn_add_at_end(self._turn_sequence, Q.turn(Q._quad._ep(h0), h1), 1)
+                turn_add_at_end(self._turn_sequence, Q.turn_around_vertex(Q._quad._ep(h0), h1), 1)
                 h0 = h1
         else:
             if check:
@@ -897,7 +915,7 @@ class LazyGeodesic:
                 
 
     def __eq__(self, other):
-        return (self._quadsystem == other._quadsystem) and (self._first == other._first) and (self._last == other._last) and (self._turn_sequence == other._turn_sequence)
+        return (self._quad_system == other._quad_system) and (self._first == other._first) and (self._last == other._last) and (self._turn_sequence == other._turn_sequence)
 
     def is_empty(self):
         return self._first == None
@@ -911,7 +929,8 @@ class LazyGeodesic:
 
             sage: from combisurf import OrientedMap, QuadSystem, LazyGeodesic
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: Q = QuadSystem(m)
+            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
+            sage: Q = QuadSystem(vp=q.vertex_permutation())
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = LazyGeodesic(Q)
@@ -932,27 +951,18 @@ class LazyGeodesic:
     def add_edge(self, e):
         r"""
         Add an edge at the end of self and perform simplification to maintain it geodesical.
-
-        EXAMPLES::
-
-            sage: from combisurf import OrientedMap, QuadSystem, LazyGeodesic
-            sage: m = OrientedMap(vp=[[0, 2, 4, 6],[7, 8, 5], [9, 10, 12, 11], [3, 15, 1, 13, 14]])
-            sage: Q = QuadSystem(m)
-            sage: Q
-            OrientedMap("(0,3,4,5,1,6,7,2)(~0,~6,~4,~5,~1,~3,~7,~2)", "(0,~2,7,~3)(~0,2,~7,6)(1,~5,4,~6)(~1,5,~4,3)")
-            
         """
 
-        Q = self._quadsystem._quad
+        Q = self._quad_system
         vp = Q.vertex_permutation(copy=False)
         fp = Q.face_permutation(copy=False)
-        d = 4 * self._quadsystem._genus
+        d = 4 * self._quad_system()
         if self._first == None:
             self._first = e
             self._last = e
         else:
             pre = self._last
-            newturn = self._quadsystem.turn(Q._ep(pre), e)
+            newturn = Q.turn_around_vertex(Q._ep(pre), e)
             
             if newturn == 0 and not self._turn_sequence: #spur
                 self._first = self._last = None
@@ -994,27 +1004,18 @@ class LazyGeodesic:
     def add_edge_left(self, e):
         r"""
         Add an edge at the beginning of self and perform simplification to maintain it geodesical.
-
-        EXAMPLES::
-
-            sage: from combisurf import OrientedMap, QuadSystem, LazyGeodesic
-            sage: m = OrientedMap(vp=[[0, 2, 4, 6],[7, 8, 5], [9, 10, 12, 11], [3, 15, 1, 13, 14]])
-            sage: Q = QuadSystem(m)
-            sage: Q
-            OrientedMap("(0,3,4,5,1,6,7,2)(~0,~6,~4,~5,~1,~3,~7,~2)", "(0,~2,7,~3)(~0,2,~7,6)(1,~5,4,~6)(~1,5,~4,3)")
-            
         """
         
-        Q = self._quadsystem._quad
+        Q = self._quad_system
         vp = Q.vertex_permutation(copy=False)
         fp = Q.face_permutation(copy=False)
-        d = 4 * self._quadsystem._genus
+        d = 4 * self._quad_system()
         if self._first == None:
             self._first = e
             self._last = e
         else:
             pre = self._first
-            newturn = self._quadsystem.turn(Q._ep(e), pre)
+            newturn = Q.turn_around_vertex(Q._ep(e), pre)
             
             if newturn == 0 and not self._turn_sequence: #spur
                 self._first = self._last = None
@@ -1071,7 +1072,7 @@ class StarShapedSpace:
         """
 
         self._vertices = [root] # the projection of each vertex of the StarShapedSpace into the quadsystem
-        self._quadsystem = Q # the underlying quadsystem
+        self._quad_system = Q # the underlying quadsystem
         self._inedges = [{}] # for each vertex a dictionary containing the entering edges
         self._outedges = [[]] # for each vertex the list of (at most 2) outedges
         self._rotate_list = Q.rotate_list() 
@@ -1093,11 +1094,11 @@ class StarShapedSpace:
         Add an edge from vertex1 to vertex2 that project to ``edge``.
         """
         
-        Q = self._quadsystem
+        Q = self._quad_system
         if not self.contains_edge(vertex1, edge):
             self._outedges[vertex1].append((edge, vertex2))
-        if not self.contains_edge(vertex2, Q._quad._ep(edge)):
-            self._inedges[vertex2][Q._quad._ep(edge)] = vertex1
+        if not self.contains_edge(vertex2, Q._ep(edge)):
+            self._inedges[vertex2][Q._ep(edge)] = vertex1
 
 
     def contains_edge(self, vertex, edge):
@@ -1141,10 +1142,10 @@ class StarShapedSpace:
         """
         turn = None
         out_edge = None
-        Q = self._quadsystem
+        Q = self._quad_system
         d = 4 * Q._genus
         for elt in self._outedges[vertex]:
-            newturn = Q.turn(edge, elt[0])
+            newturn = Q.turn_around_vertex(edge, elt[0])
             if newturn > d//2:
                 newturn = newturn - d
             if turn == None or (abs(turn) > abs(newturn)):
@@ -1161,14 +1162,14 @@ class StarShapedSpace:
         if self.contains_edge(vertex, edge):
             return self.opposite_vertex(vertex, edge)
         turn, out_edge = self.turn(vertex, edge)
-        opposite_edge = self._quadsystem._quad._ep(edge)
+        opposite_edge = self._quad_system._quad._ep(edge)
         new_vertex = self._add_vertex(opposite_edge%2)
         if turn != None and abs(turn) == 1:
-            old_vertex = self.opposite_vertex(vertex, out_edge)
-            new_edge = self._rotate_list[self._quadsystem._quad._ep(out_edge)][turn]
+            old_vertex = self.opposite_vertex(verte-x, out_edge)
+            new_edge = self._rotate_list[self._quad_system._ep(out_edge)][turn]
             self.insert_edge(old_vertex, new_edge)
             square_vertex = self.opposite_vertex(old_vertex, new_edge)
-            square_edge = self._rotate(square_vertex, self._quadsystem._quad._ep(new_edge), turn)
-            self._add_edge(new_vertex, square_vertex, self._quadsystem._quad._ep(square_edge))
+            square_edge = self._rotate(square_vertex, self._quad_system._ep(new_edge), turn)
+            self._add_edge(new_vertex, square_vertex, self._quad_system._ep(square_edge))
         self._add_edge(new_vertex, vertex, opposite_edge)
         return new_vertex
