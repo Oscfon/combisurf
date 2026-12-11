@@ -64,21 +64,23 @@ class Walk:
     def __iter__(self):
         yield from self._walk
 
-    def geodesic(self, quad_system=None):
+    def geodesic(self, quad_system_reduction=None):
         
-        if quad_system is None:
-            quad_system = QuadSystem(self._oriented_map)
+        if quad_system_reduction is None:
+            Q, proj = self._oriented_map.quad_system(relabel=True, mapping=True)
+            quad_system = QuadSystem(vp=Q._vp)
+            quad_system_reduction = QuadSystemReduction(self._oriented_map, quad_system, proj)
         
-        geodesic = Geodesic(quad_system)
+        geodesic = Geodesic(quad_system_reduction._quad_system)
         for e in self._walk:
-            for f in quad_system._proj[e]:
+            for f in quad_system_reduction._proj[e]:
                 geodesic.add_edge(f)
         geodesic.origin_simplification()
         geodesic.canonical()
         return geodesic
     
 
-    def is_homotopic(self, other, quad_system=None):
+    def is_homotopic(self, other, quad_system_reduction=None):
         r"""
         Return whether self and other are freely homotopic.
         
@@ -107,10 +109,12 @@ class Walk:
         m._check_walk(self._walk, closed=True)
         m._check_walk(other._walk, closed=True)
         
-        if quad_system is None:
-            quad_system = QuadSystem(m)
-        geodesic_self = self.geodesic(quad_system=quad_system)
-        geodesic_other = other.geodesic(quad_system=quad_system)
+        if quad_system_reduction is None:
+            Q, proj = self._oriented_map.quad_system(relabel=True, mapping=True)
+            quad_system = QuadSystem(vp=Q._vp)
+            quad_system_reduction = QuadSystemReduction(self._oriented_map, quad_system, proj)
+        geodesic_self = self.geodesic(quad_system_reduction=quad_system_reduction)
+        geodesic_other = other.geodesic(quad_system_reduction=quad_system_reduction)
         
         if len(geodesic_self) != len(geodesic_other):
             return False
@@ -122,7 +126,7 @@ class Walk:
         return word_is_factor(factor, c)
 
 
-    def simplicity(self, edge_to_vertex=None, quad_system=None):
+    def simplicity(self, edge_to_vertex=None, quad_system_reduction=None):
 
         r"""
         Return whether self lift into a simple walk in the universal covering.
@@ -132,12 +136,14 @@ class Walk:
             return True
         elif len(self._walk)==2 and self._oriented_map._ep(self._walk[0]) == self._walk[1]:
             return False
-        if quad_system is None:
-            quad_system = QuadSystem(self._oriented_map)
+        if quad_system_reduction is None:
+            Q, proj = self._oriented_map.quad_system(relabel=True, mapping=True)
+            quad_system = QuadSystem(vp=Q._vp)
+            quad_system_reduction = QuadSystemReduction(self._oriented_map, quad_system, proj)
         if edge_to_vertex is None:
             edge_to_vertex = self._oriented_map.half_edge_to_vertex()
 
-        star = StarShapedSpace(quad_system, 0) # quad_system._proj()[e] always starts on vertex 0
+        star = StarShapedSpace(quad_system_reduction._quad_system, 0) # quad_system._proj()[e] always starts on vertex 0
         seen_value = {} 
         previous_vertex = 0
         first_values = (0, edge_to_vertex[self._walk[0]])
@@ -145,7 +151,7 @@ class Walk:
 
         for i in range(len(self._walk)):
             edge = self._walk[i]
-            for elt in quad_system._proj[edge]:
+            for elt in quad_system_reduction._proj[edge]:
                 previous_vertex = star.insert_edge(previous_vertex, elt)
             map_vertex = edge_to_vertex[self._oriented_map._ep(edge)]
             if seen_value.get((previous_vertex, map_vertex)) is None:
