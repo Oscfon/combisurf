@@ -275,7 +275,7 @@ class QuadSystem(OrientedMap):
                 raise ValueError(f"face {face} has degree {len(face)} but should have degree 4")
         for vertex in self.vertices():
             if len(vertex) != 4 * self.genus():
-                raise ValueError(f"vertex {vertex} has degree {len(face)} but should have degree at least {4 * self._genus()}")
+                raise ValueError(f"vertex {vertex} has degree {len(face)} but should have degree at least {4 * self.genus()}")
 
     def genus(self):
         return self._genus
@@ -1075,7 +1075,7 @@ class StarShapedSpace:
         self._quad_system = Q # the underlying quadsystem
         self._inedges = [{}] # for each vertex a dictionary containing the entering edges
         self._outedges = [[]] # for each vertex the list of (at most 2) outedges
-        self._rotate_list = Q.rotate_list() 
+        self._rotate_list = Q._rotate_list
 
     
     def _add_vertex(self, vertex):
@@ -1162,10 +1162,10 @@ class StarShapedSpace:
         if self.contains_edge(vertex, edge):
             return self.opposite_vertex(vertex, edge)
         turn, out_edge = self.turn(vertex, edge)
-        opposite_edge = self._quad_system._quad._ep(edge)
+        opposite_edge = self._quad_system._ep(edge)
         new_vertex = self._add_vertex(opposite_edge%2)
         if turn != None and abs(turn) == 1:
-            old_vertex = self.opposite_vertex(verte-x, out_edge)
+            old_vertex = self.opposite_vertex(vertex, out_edge)
             new_edge = self._rotate_list[self._quad_system._ep(out_edge)][turn]
             self.insert_edge(old_vertex, new_edge)
             square_vertex = self.opposite_vertex(old_vertex, new_edge)

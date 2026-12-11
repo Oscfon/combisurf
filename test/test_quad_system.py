@@ -179,7 +179,8 @@ def test_origin_simplification():
     m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12, 14], [3, 11, 13, 7, 1, 9, 15]])
     forest = array('i', [-1, 1, 5])
     coforest = array('i', [-1])
-    q = QuadSystem(m, forest=forest, coforest=coforest)
+    q = m.quad_system(forest=forest, coforest=coforest, relabel=True)
+    q = QuadSystem(vp=q._vp)
 
     #spur removal
     g0 = Geodesic(q, [8, 5, 2, 1, 4, 9])
@@ -265,7 +266,8 @@ def test_canonical():
     m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12, 14], [3, 11, 13, 7, 1, 9, 15]])
     forest = array('i', [-1, 1, 5])
     coforest = array('i', [-1])
-    q = QuadSystem(m, forest=forest, coforest=coforest)
+    q = m.quad_system(forest=forest, coforest=coforest, relabel=True)
+    q = QuadSystem(vp=q._vp)
 
     # whole geodesic of turn 2
     g0 = Geodesic(q, [15, 6, 9, 14, 1, 10, 21, 8, 19, 2])
@@ -360,12 +362,15 @@ def test_star_shaped_space():
     from combisurf import QuadSystem, StarShapedSpace
     
     m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-    q = QuadSystem(m)
+    forest = array('i', [-1, 1, 5])
+    coforest = array('i', [-1, 9])
+    q = m.quad_system(forest=forest, coforest=coforest, relabel=True)
+    q = QuadSystem(vp=q._vp)
     s0 = StarShapedSpace(q, 0)
     s1 = StarShapedSpace(q, 1)
 
     assert s0._vertices == [0]
-    assert s0._quadsystem == s1._quadsystem == q
+    assert s0._quad_system == s1._quad_system == q
     assert s1._vertices == [1]
 
     assert s0.insert_edge(0, 8) == 1

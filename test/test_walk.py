@@ -19,17 +19,6 @@ def test_constructor():
         Walk(m, [0, 3])
     with pytest.raises(ValueError, match="invalid walk [11, 14, 15, 10, 20, 13, 7]: 10 at position 3 ends at vertex 2 but 20 at position 4 starts at vertex 3"):
         Walk(m, [11, 14, 15, 10, 20, 13, 7])
-
-
-def test_geodesic():
-    from combisurf import OrientedMap, QuadSystem
-    from combisurf import Walk
-    from array import array
-
-    m = OrientedMap(vp=[[0, 2, 4, 6],[7, 8, 5], [9, 10, 12, 11], [3, 15, 1, 13, 14]])
-    tree = array('i', [-1, 1, 5, 9])
-    cotree = array('i', [-1, 11])
-    q = QuadSystem(m, forest=tree, coforest=cotree)
     
 
 
@@ -75,7 +64,7 @@ def test_is_homotopy():
 
 def test_simplicity():
     r"""
-    .. TODO:: 
+    .. TODO:: More interesting examples...
         
     """
     from combisurf import OrientedMap
