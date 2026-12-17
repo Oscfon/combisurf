@@ -382,6 +382,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_is_cyclically_reduced"><code class="docutils literal notranslate"><span class="pre">word_is_cyclically_reduced()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_is_factor"><code class="docutils literal notranslate"><span class="pre">word_is_factor()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_is_reduced"><code class="docutils literal notranslate"><span class="pre">word_is_reduced()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_min_lex_rotation_index"><code class="docutils literal notranslate"><span class="pre">word_min_lex_rotation_index()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_reduce"><code class="docutils literal notranslate"><span class="pre">word_reduce()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_string"><code class="docutils literal notranslate"><span class="pre">word_string()</span></code></a></li>
 </ul>
@@ -879,6 +880,13 @@ concatenation of <code class="docutils literal notranslate"><span class="pre">v<
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="combisurf.word.word_min_lex_rotation_index">
+<span class="sig-prename descclassname"><span class="pre">combisurf.word.</span></span><span class="sig-name descname"><span class="pre">word_min_lex_rotation_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#combisurf.word.word_min_lex_rotation_index" title="Link to this definition">#</a></dt>
+<dd><p>Return the index minimizing the lexicographic order of <code class="docutils literal notranslate"><span class="pre">w[:i]+w[:i]</span></code>.
+It uses Booth’s algorithm.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="combisurf.word.word_reduce">
 <span class="sig-prename descclassname"><span class="pre">combisurf.word.</span></span><span class="sig-name descname"><span class="pre">word_reduce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">w</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#combisurf.word.word_reduce" title="Link to this definition">#</a></dt>
 <dd><p>Return the free reduction of <code class="docutils literal notranslate"><span class="pre">w</span></code>.</p>
@@ -995,6 +1003,7 @@ in <code class="docutils literal notranslate"><span class="pre">w</span></code><
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_is_cyclically_reduced"><code class="docutils literal notranslate"><span class="pre">word_is_cyclically_reduced()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_is_factor"><code class="docutils literal notranslate"><span class="pre">word_is_factor()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_is_reduced"><code class="docutils literal notranslate"><span class="pre">word_is_reduced()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_min_lex_rotation_index"><code class="docutils literal notranslate"><span class="pre">word_min_lex_rotation_index()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_reduce"><code class="docutils literal notranslate"><span class="pre">word_reduce()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combisurf.word.word_string"><code class="docutils literal notranslate"><span class="pre">word_string()</span></code></a></li>
 </ul>
