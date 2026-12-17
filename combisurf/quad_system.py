@@ -275,7 +275,7 @@ class QuadSystem(OrientedMap):
                 raise ValueError(f"face {face} has degree {len(face)} but should have degree 4")
         for vertex in self.vertices():
             if len(vertex) != 4 * self.genus():
-                raise ValueError(f"vertex {vertex} has degree {len(face)} but should have degree at least {4 * self.genus()}")
+                raise ValueError(f"vertex {vertex} has degree {len(face)} but should have degree {4 * self.genus()}")
 
     def __str__(self):
         vp_cycles = perm_cycles(self._vp)
