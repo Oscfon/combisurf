@@ -156,7 +156,7 @@ class Walk:
 class QuadSystemWalk(Walk):
 
     def _check(self):
-        if not isinstance(self.oriented_map, QuadSystem):
+        if not isinstance(self._oriented_map, QuadSystem):
             raise ValueError(f"the map of {self} should be a QuadSystem")
         self._oriented_map._check_walk(self._word)
 
