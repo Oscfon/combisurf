@@ -117,7 +117,7 @@ class Walk:
         return word_is_factor(factor, c)
 
 
-    def simplicity(self, edge_to_vertex=None, quad_system_reduction=None):
+    def has_simple_lift(self, edge_to_vertex=None, quad_system_reduction=None):
 
         r"""
         Return whether self lift into a simple walk in the universal covering.

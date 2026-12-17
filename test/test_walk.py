@@ -62,7 +62,7 @@ def test_is_homotopy():
     w12 = Walk(m, [3, 6, 7, 2, 11, 12, 9, 12, 9, 8])
     assert not w11.is_homotopic(w12)
 
-def test_simplicity():
+def test_has_simple_lift():
     r"""
     .. TODO:: More interesting examples...
         
@@ -82,12 +82,12 @@ def test_simplicity():
     w8 = Walk(m, [2, 17, 15, 12, 9, 7, 4, 3, 0, 10, 5, 0])
     w9 = Walk(m, [15, 7, 2, 17, 15, 12, 9, 7, 4, 3, 0, 10, 5, 0, 12, 19, 17])
 
-    assert w1.simplicity()
-    assert not w2.simplicity()
-    assert w3.simplicity()
-    assert w4.simplicity()
-    assert not w5.simplicity()
-    assert w6.simplicity()
-    assert w7.simplicity()
-    assert not w8.simplicity()
-    assert not w9.simplicity()
+    assert w1.has_simple_lift()
+    assert not w2.has_simple_lift()
+    assert w3.has_simple_lift()
+    assert w4.has_simple_lift()
+    assert not w5.has_simple_lift()
+    assert w6.has_simple_lift()
+    assert w7.has_simple_lift()
+    assert not w8.has_simple_lift()
+    assert not w9.has_simple_lift()
