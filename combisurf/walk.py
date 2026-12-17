@@ -74,9 +74,7 @@ class Walk:
     def geodesic(self, quad_system_reduction=None):
         
         if quad_system_reduction is None:
-            Q, proj = self._oriented_map.quad_system(relabel=True, mapping=True)
-            quad_system = QuadSystem(vp=Q._vp)
-            quad_system_reduction = QuadSystemReduction(self._oriented_map, quad_system, proj)
+            quad_system_reduction = self._oriented_map.quad_system(relabel=True, mapping=True)
         
         geodesic = Geodesic(quad_system_reduction._quad_system)
         for e in self._word:
@@ -116,9 +114,7 @@ class Walk:
         m._check_walk(other._word, closed=True)
         
         if quad_system_reduction is None:
-            Q, proj = self._oriented_map.quad_system(relabel=True, mapping=True)
-            quad_system = QuadSystem(vp=Q._vp)
-            quad_system_reduction = QuadSystemReduction(self._oriented_map, quad_system, proj)
+            quad_system_reduction = self._oriented_map.quad_system(relabel=True, mapping=True)
         geodesic_self = self.geodesic(quad_system_reduction=quad_system_reduction)
         geodesic_other = other.geodesic(quad_system_reduction=quad_system_reduction)
         
@@ -143,9 +139,7 @@ class Walk:
         elif len(self._word)==2 and self._oriented_map._ep(self._word[0]) == self._word[1]:
             return False
         if quad_system_reduction is None:
-            Q, proj = self._oriented_map.quad_system(relabel=True, mapping=True)
-            quad_system = QuadSystem(vp=Q._vp)
-            quad_system_reduction = QuadSystemReduction(self._oriented_map, quad_system, proj)
+            quad_system_reduction = self._oriented_map.quad_system(relabel=True, mapping=True)
         if edge_to_vertex is None:
             edge_to_vertex = self._oriented_map.half_edge_to_vertex()
 

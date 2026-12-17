@@ -2495,7 +2495,7 @@ class OrientedMap:
 
         return reduced, proj
 
-    def quad_system(self, forest=None, coforest=None, relabel=False, mapping=False, mutable=False, check=True):
+    def quad_system(self, forest=None, coforest=None, relabel=False, mapping=False, check=True):
         r"""
         Return the quad system of this map for the given forest and coforest.
 
@@ -2582,8 +2582,8 @@ class OrientedMap:
             [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 20, 21, 22, 23, 26, 27]
             sage: list(m.quad_system(relabel=True).half_edges())
             [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-            sage: q, proj = m.quad_system(relabel=True, mapping=True)
-            sage: all(x in list(q.half_edges()) for p in proj for x in p)
+            sage: qred = m.quad_system(relabel=True, mapping=True)
+            sage: all(x in list(q.half_edges()) for p in qred._proj for x in p)
             True
 
         .. SEEALSO::
@@ -2618,6 +2618,7 @@ class OrientedMap:
         identified with and a single pass with path compression resolves the
         whole forest of links at the end, so that the method is linear.
         """
+        from combisurf import QuadSystem, QuadSystemReduction
         if self.has_folded_edge():
             raise NotImplementedError("quad_system is not implemented on a map with a folded edge")
 
@@ -2733,10 +2734,7 @@ class OrientedMap:
             for y in range(nq):
                 if qfp[y] != -1:
                     fp_new[relabelling[y]] = relabelling[qfp[y]]
-            quad = OrientedMap(fp=fp_new, mutable=True, check=check)
-
-        if not mutable:
-            quad.set_immutable()
+            quad = QuadSystem(fp=fp_new, check=check)
 
         if not mapping:
             return quad
@@ -2758,7 +2756,10 @@ class OrientedMap:
                 proj.append(array('i', [a, b]))
             else:
                 proj.append(array('i', [relabelling[a], relabelling[b]]))
-        return quad, proj
+        if relabel:
+            return QuadSystemReduction(self, quad_system=quad, proj=proj, check=check)
+        else:
+            return quad, proj
 
     def geometric_intersection(self, u, v=None, punctured_faces=False):
         r"""

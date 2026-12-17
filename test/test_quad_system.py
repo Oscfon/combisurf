@@ -120,7 +120,6 @@ def test_quad_system_arguments():
         m.quad_system(coforest=coforest)
 
     assert not m.quad_system().is_mutable()
-    assert m.quad_system(mutable=True).is_mutable()
 
     h = next(x for x in forest if x != -1)
     with pytest.raises(ValueError, match="listed twice"):
@@ -141,7 +140,8 @@ def test_quad_system_relabel():
             continue
         forest, coforest, _ = m.forest_coforest_decomposition()
         plain, proj = m.quad_system(forest, coforest, mapping=True)
-        compact, proj2 = m.quad_system(forest, coforest, relabel=True, mapping=True)
+        q = m.quad_system(forest, coforest, relabel=True, mapping=True)
+        compact, proj2 = q._quad_system, q._proj
 
         # no inactive half-edge left
         assert list(compact.half_edges()) == list(range(2 * compact.num_edges())), m
@@ -267,7 +267,6 @@ def test_canonical():
     forest = array('i', [-1, 1, 5])
     coforest = array('i', [-1])
     q = m.quad_system(forest=forest, coforest=coforest, relabel=True)
-    q = QuadSystem(vp=q._vp)
 
     # whole geodesic of turn 2
     g0 = Geodesic(q, [15, 6, 9, 14, 1, 10, 21, 8, 19, 2])
@@ -366,7 +365,6 @@ def test_star_shaped_space():
     forest = array('i', [-1, 1, 5])
     coforest = array('i', [-1, 9])
     q = m.quad_system(forest=forest, coforest=coforest, relabel=True)
-    q = QuadSystem(vp=q._vp)
     s0 = OrientedMapUniversalCoverStarShapedSubset(q, 0)
     s1 = OrientedMapUniversalCoverStarShapedSubset(q, 1)
 

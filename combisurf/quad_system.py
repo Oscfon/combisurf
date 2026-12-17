@@ -26,7 +26,7 @@ This module introduced two classes: :class:`QuadSystem` and :class:`Geodesic`.
 
 from combisurf import OrientedMap
 from collections import deque
-
+from combisurf.permutation import perm_cycles_to_string, perm_cycles
 
 
 def turn_remove_at_end(s):
@@ -263,8 +263,7 @@ class QuadSystem(OrientedMap):
                 label += 1
         self._genus = 1 - self.euler_characteristic()//2
         if check:
-            self._check()
-        
+            self._check()    
     
     def _check(self, error=RuntimeError):
         super()._check(error)
@@ -277,6 +276,15 @@ class QuadSystem(OrientedMap):
             if len(vertex) != 4 * self.genus():
                 raise ValueError(f"vertex {vertex} has degree {len(face)} but should have degree at least {4 * self.genus()}")
 
+    def __str__(self):
+        vp_cycles = perm_cycles(self._vp)
+        vertices = perm_cycles_to_string(vp_cycles, edge_like=True)
+        fp_cycles = perm_cycles(self._fp)
+        faces = perm_cycles_to_string(fp_cycles, edge_like=True)
+        return f"QuadSystem(\"{vertices}\", \"{faces}\")"
+
+    __repr__ = __str__
+        
     def genus(self):
         return self._genus
 
@@ -331,7 +339,9 @@ class QuadSystemReduction:
         self._origin_map = m.copy(mutable=False)
         
         if quad_system is None or proj is None:
-            quad_system, proj = m.quad_system(relabel=True, mapping=True, mutable=False, check=check)
+            qredprov = m.quad_system(relabel=True, mapping=True, mutable=False, check=check)
+            self._quad_system = qredprov._quad_system
+            self._proj = qredprov._proj
         else:
             if check:
                 if not isinstance(quad_system, QuadSystem):
@@ -351,9 +361,7 @@ class QuadSystemReduction:
         return (self._origin_map == other._origin_map) and (self._quad_system == other._quad_system) and (self._proj == other._proj)
 
     def __repr__(self, *args, **kwds):
-        return QuadSystemReduction(self._origin_map.__repr__(*args, **kwds), self._quad_system.__repr__(*args, **kwds), self._proj)
-
-    
+        return f"QuadSystemReduction({self._origin_map.__repr__(*args, **kwds)}, {self._quad_system.__repr__(*args, **kwds)}, {self._proj})"
 
 
 class Geodesic:
@@ -378,10 +386,9 @@ class Geodesic:
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
             sage: TestSuite(p).run()
         """
@@ -453,10 +460,9 @@ class Geodesic:
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
             sage: len(p)
             0
@@ -473,10 +479,9 @@ class Geodesic:
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
             sage: list(iter(p))
             []
@@ -495,10 +500,9 @@ class Geodesic:
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
             sage: p.add_edge(12)
             sage: p.add_edge(9)
@@ -557,10 +561,9 @@ class Geodesic:
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q)
             sage: p.add_edge_left(10)
             sage: p.add_edge_left(9)
@@ -619,10 +622,9 @@ class Geodesic:
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q, [5, 12, 1, 4])
             sage: p.origin_simplification()
             sage: p
@@ -718,10 +720,9 @@ class Geodesic:
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = Geodesic(Q, [7, 4])
             sage: p.canonical()
             sage: p
@@ -892,10 +893,9 @@ class LazyGeodesic:
             sage: from combisurf import OrientedMap, QuadSystem, LazyGeodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = LazyGeodesic(Q)
             sage: TestSuite(p).run()
         """
@@ -939,10 +939,9 @@ class LazyGeodesic:
             sage: from combisurf import OrientedMap, QuadSystem, LazyGeodesic
             sage: from array import array
             sage: m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
-            sage: q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
-            sage: Q = QuadSystem(vp=q.vertex_permutation())
+            sage: Q = m.quad_system(array('i', [-1, 1, 5]), array('i', [-1, 9]), relabel=True)
             sage: Q
-            OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
+            QuadSystem("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
             sage: p = LazyGeodesic(Q)
             sage: p.length()
             0
