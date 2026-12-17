@@ -371,7 +371,7 @@ class QuadSystemReduction:
         """
         res = array('i')
         for elt in data:
-            for edge in elt:
+            for edge in self._proj[elt]:
                 res.append(edge)
         return res
 
