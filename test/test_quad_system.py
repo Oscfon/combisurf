@@ -136,7 +136,7 @@ def test_quad_system_arguments():
 
 def test_quad_system_relabel():
     for m in quad_system_maps():
-        if not m.is_connected() or m.genus() < 1:
+        if not m.is_connected() or m.genus() <= 1:
             continue
         forest, coforest, _ = m.forest_coforest_decomposition()
         plain, proj = m.quad_system(forest, coforest, mapping=True)

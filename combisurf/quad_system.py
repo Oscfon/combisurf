@@ -363,6 +363,17 @@ class QuadSystemReduction:
     def __repr__(self, *args, **kwds):
         return f"QuadSystemReduction({self._origin_map.__repr__(*args, **kwds)}, {self._quad_system.__repr__(*args, **kwds)}, {self._proj})"
 
+    
+    def apply(self, data):
+        r"""
+        Apply the QuadSystemReduction to the element of data and return them as an array.
+        """
+        res = array('i')
+        for elt in data:
+            for edge in elt:
+                res.append(edge)
+        return res
+
 
 class Geodesic:
     r"""

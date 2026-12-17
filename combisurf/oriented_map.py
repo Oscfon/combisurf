@@ -2618,6 +2618,7 @@ class OrientedMap:
         identified with and a single pass with path compression resolves the
         whole forest of links at the end, so that the method is linear.
         """
+        #The type of the output depends on the input. We should specify it in the doc.
         from combisurf import QuadSystem, QuadSystemReduction
         if self.has_folded_edge():
             raise NotImplementedError("quad_system is not implemented on a map with a folded edge")
@@ -2735,6 +2736,8 @@ class OrientedMap:
                 if qfp[y] != -1:
                     fp_new[relabelling[y]] = relabelling[qfp[y]]
             quad = QuadSystem(fp=fp_new, check=check)
+        else:
+            quad.set_immutable()
 
         if not mapping:
             return quad

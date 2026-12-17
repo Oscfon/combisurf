@@ -45,7 +45,7 @@ class Walk:
             # copy the array if walk is already an array
             self._word = walk[:]
         if check:
-            self._word = self._oriented_map._check_walk(self._word)
+            self._check()
         self._mutable = mutable
             
 
@@ -70,19 +70,6 @@ class Walk:
         start = self._word[0]
         end = self._oriented_map._ep(self._word[-1])
         return self._oriented_map.half_edge_to_vertex(start) == self._oriented_map.half_edge_to_vertex(end)
-
-    def geodesic(self, quad_system_reduction=None):
-        
-        if quad_system_reduction is None:
-            quad_system_reduction = self._oriented_map.quad_system(relabel=True, mapping=True)
-        
-        geodesic = Geodesic(quad_system_reduction._quad_system)
-        for e in self._word:
-            for f in quad_system_reduction._proj[e]:
-                geodesic.add_edge(f)
-        geodesic.origin_simplification()
-        geodesic.canonical()
-        return geodesic
 
     def is_homotopic(self, other, quad_system_reduction=None):
         r"""
@@ -115,8 +102,10 @@ class Walk:
         
         if quad_system_reduction is None:
             quad_system_reduction = self._oriented_map.quad_system(relabel=True, mapping=True)
-        geodesic_self = self.geodesic(quad_system_reduction=quad_system_reduction)
-        geodesic_other = other.geodesic(quad_system_reduction=quad_system_reduction)
+        proj_self = QuadSystemWalk(quad_system_reduction._quad_system, quad_system_reudction.apply(self))
+        proj_other = QuadSystemWalk(quad_system_reduction._quad_system, quad_system_reudction.apply(other))
+        geodesic_self = proj_self.canonical_geodesic()
+        geodesic_other = proj_other.canonical_geodesic()
         
         if len(geodesic_self) != len(geodesic_other):
             return False
@@ -162,3 +151,19 @@ class Walk:
                 return False
         return True
 
+
+
+class QuadSystemWalk(Walk):
+
+    def _check(self):
+        if not isinstance(self.oriented_map, QuadSystem):
+            raise ValueError(f"the map of {self} should be a QuadSystem")
+        self._oriented_map._check_walk(self._word)
+
+    def canonical_geodesic(self):
+        geo = Geodesic(self._oriented_map)
+        for edge in self:
+            geo.add_edge(edge)
+        geo.origin_simplification()
+        geo.canonical()
+        return geo
