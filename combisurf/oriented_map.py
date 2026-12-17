@@ -2583,7 +2583,7 @@ class OrientedMap:
             sage: list(m.quad_system(relabel=True).half_edges())
             [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
             sage: qred = m.quad_system(relabel=True, mapping=True)
-            sage: all(x in list(qred._quad.half_edges()) for p in qred._proj for x in p)
+            sage: all(x in list(qred._quad_system.half_edges()) for p in qred._proj for x in p)
             True
 
         .. SEEALSO::
