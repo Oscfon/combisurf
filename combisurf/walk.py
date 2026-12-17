@@ -106,15 +106,7 @@ class Walk:
         proj_other = QuadSystemWalk(quad_system_reduction._quad_system, quad_system_reduction.apply(other))
         geodesic_self = proj_self.canonical_geodesic()
         geodesic_other = proj_other.canonical_geodesic()
-        
-        if len(geodesic_self) != len(geodesic_other):
-            return False
-
-        c = geodesic_self._geodesic.copy()
-        c.extend(c)
-        c = word_init(list(c))
-        factor = word_init(list(geodesic_other._geodesic))
-        return word_is_factor(factor, c)
+        return geodesic_self == geodesic_other
 
 
     def has_simple_lift(self, edge_to_vertex=None, quad_system_reduction=None):

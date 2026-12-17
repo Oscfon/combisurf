@@ -272,7 +272,7 @@ def test_canonical():
     g0 = Geodesic(q, [15, 6, 9, 14, 1, 10, 21, 8, 19, 2])
     g0.canonical()
     g0._check()
-    g1 = Geodesic(q, [16, 23, 2, 17, 22, 13, 6, 5, 12, 1])
+    g1 = Geodesic(q, [1, 16, 23, 2, 17, 22, 13, 6, 5, 12])
     assert g0 == g1
 
     # no change at a canonical path
@@ -286,27 +286,26 @@ def test_canonical():
     g4 = Geodesic(q, [14, 1, 10, 3, 22, 17, 0, 13])
     g4.canonical()
     g4._check()
-    g5 = Geodesic(q, [10, 17, 22, 7, 14, 3, 18, 23])
+    g5 = Geodesic(q, [3, 18, 23, 10, 17, 22, 7, 14])
     assert g4 == g5
 
     # whole geodesic L
     g6 = Geodesic(q, [9, 14, 1, 10, 3, 22, 17, 0])
     g6.canonical()
     g6._check()
-    g7 = Geodesic(q, [23, 2, 17, 22, 7, 14, 3, 18])
+    g7 = Geodesic(q, [2, 17, 22, 7, 14, 3, 18, 23])
     assert g6 == g7
 
     # whole geodesic L of length 2
     geo0 = Geodesic(q, [3, 12])
     geo0.canonical()
     geo0._check()
-    geo1 = Geodesic(q, [11, 8])
+    geo1 = Geodesic(q, [8, 11])
     assert geo0 == geo1
     geo2 = Geodesic(q, [12, 3])
     geo2.canonical()
     geo2._check()
-    geo3 = Geodesic(q, [8, 11])
-    assert geo2 == geo3
+    assert geo2 == geo1
 
     # whole geodesic L
     geo4 = Geodesic(q, [12, 23, 0, 7])
@@ -317,42 +316,42 @@ def test_canonical():
     geo6 = Geodesic(q, [9, 10, 15, 6])
     geo6.canonical()
     geo6._check()
-    geo7 = Geodesic(q, [23, 6, 1, 16])
+    geo7 = Geodesic(q, [1, 16, 23, 6])
     assert geo6 == geo7
 
     # general L
     g8 = Geodesic(q, [20, 19, 6, 11])
     g8.canonical()
     g8._check()
-    g9 = Geodesic(q, [20, 23, 12, 11])
+    g9 = Geodesic(q, [11, 20, 23, 12])
     assert g8 == g9
 
     # general L
     g10 = Geodesic(q, [22, 11, 14, 1, 10, 7])
     g10.canonical()
     g10._check()
-    g11 = Geodesic(q, [22, 17, 22, 13, 2, 7])
+    g11 = Geodesic(q, [2, 7, 22, 17, 22, 13])
     assert g10 == g11
 
     # general L
     g12 = Geodesic(q, [21, 22, 13, 6, 13, 10])
     g12.canonical()
     g12._check()
-    g13 = Geodesic(q, [21, 22, 13, 18, 23, 10])
+    g13 = Geodesic(q, [10, 21, 22, 13, 18, 23])
     assert g12 == g13
 
     # general L
     g14 = Geodesic(q, [2, 7, 12, 23, 16, 11, 8, 17])
     g14.canonical()
     g14._check()
-    g15 = Geodesic(q, [2, 1, 20, 11, 0, 15, 8, 17])
+    g15 = Geodesic(q, [0, 15, 8, 17, 2, 1, 20, 11])
     assert g14 == g15
 
     # general L
     g16 = Geodesic(q, [18, 9, 0, 13, 4, 7, 2, 15, 6, 9, 14, 11, 4, 3])
     g16.canonical()
     g16._check()
-    g17 = Geodesic(q, [18, 9, 20, 3, 18, 9, 16, 23, 2, 17, 4, 11, 4, 3])
+    g17 = Geodesic(q, [2, 17, 4, 11, 4, 3, 18, 9, 20, 3, 18, 9, 16, 23])
     assert g16 == g17
 
 

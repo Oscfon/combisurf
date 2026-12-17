@@ -909,3 +909,35 @@ def word_apply_morphism(array.array w, list mor, bint reduce=True):
             ans.extend(mor[i])
 
     return ans
+
+def word_min_lex_rotation_index(array.array u):
+    r"""
+    Return the index minimizing the lexicographic order of ``w[:i]+w[:i]``.
+    It uses Booth's algorithm.
+    """
+    cdef Py_ssize_t m = len(u)
+    cdef array.array t = array.clone(u, 2*m, False)
+    if m == 0:
+        return t
+
+    cdef int * tt = t.data.as_ints
+    cdef int * uu = u.data.as_ints
+
+    tt[0] = -1
+    cdef Py_ssize_t i
+    cdef int cnd = 0
+    cdef int k = 0
+    
+    for i in range(1, 2*m):
+        cnd = tt[i - k - 1]
+        while cnd != -1 and uu[i % m] != uu[(k + cnd + 1) % m]:
+            if uu[i % m] < uu[(k + cnd + 1) % m]:
+                k = i - cnd - 1
+            cnd = tt[cnd]
+        if cnd == -1 and uu[i % m] != uu[k % m]:
+            if uu[i % m] < uu[k % m]:
+                k = i
+            tt[i - k] = -1
+        else:
+            tt[i - k] = cnd + 1
+    return k

@@ -27,6 +27,7 @@ This module introduced two classes: :class:`QuadSystem` and :class:`Geodesic`.
 from combisurf import OrientedMap
 from collections import deque
 from combisurf.permutation import perm_cycles_to_string, perm_cycles
+from combisurf.word import word_init, word_min_lex_rotation_index
 from array import array
 
 
@@ -738,7 +739,7 @@ class Geodesic:
             sage: p = Geodesic(Q, [7, 4])
             sage: p.canonical()
             sage: p
-            Geodesic "deque([14, 9])" with turns "deque([(6, 1)])"
+            Geodesic "deque([9, 14])" with turns "deque([(6, 1)])"
         """
 
         Q = self._quad_system
@@ -880,6 +881,15 @@ class Geodesic:
                 if n1 != 1:
                     s.append((t1, n1 - 1))
 
+        #put the geodesic in minimal lexicographic order
+        word = word_init(list(geo))
+        min_index = word_min_lex_rotation_index(word)
+        for i in range(min_index):
+            edge = geo.popleft()
+            turn = Q.turn_around_vertex(Q._ep(geo[-1]), edge)
+            geo.append(edge)
+            turn_remove_at_start(s)
+            turn_add_at_end(s, turn, 1)
 
 
 
