@@ -3060,6 +3060,7 @@
 <span class="sd">        identified with and a single pass with path compression resolves the</span>
 <span class="sd">        whole forest of links at the end, so that the method is linear.</span>
 <span class="sd">        """</span>
+        <span class="c1">#The type of the output depends on the input. We should specify it in the doc.</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">combisurf</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuadSystem</span><span class="p">,</span> <span class="n">QuadSystemReduction</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_folded_edge</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"quad_system is not implemented on a map with a folded edge"</span><span class="p">)</span>
@@ -3177,6 +3178,8 @@
                 <span class="k">if</span> <span class="n">qfp</span><span class="p">[</span><span class="n">y</span><span class="p">]</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
                     <span class="n">fp_new</span><span class="p">[</span><span class="n">relabelling</span><span class="p">[</span><span class="n">y</span><span class="p">]]</span> <span class="o">=</span> <span class="n">relabelling</span><span class="p">[</span><span class="n">qfp</span><span class="p">[</span><span class="n">y</span><span class="p">]]</span>
             <span class="n">quad</span> <span class="o">=</span> <span class="n">QuadSystem</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="n">fp_new</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="n">check</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">quad</span><span class="o">.</span><span class="n">set_immutable</span><span class="p">()</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">mapping</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">quad</span>
