@@ -103,7 +103,7 @@ class Walk:
         if quad_system_reduction is None:
             quad_system_reduction = self._oriented_map.quad_system(relabel=True, mapping=True)
         proj_self = QuadSystemWalk(quad_system_reduction._quad_system, quad_system_reduction.apply(self))
-        proj_other = QuadSystemWalk(quad_system_reduction._quad_system, quad_system_reudction.apply(other))
+        proj_other = QuadSystemWalk(quad_system_reduction._quad_system, quad_system_reduction.apply(other))
         geodesic_self = proj_self.canonical_geodesic()
         geodesic_other = proj_other.canonical_geodesic()
         
