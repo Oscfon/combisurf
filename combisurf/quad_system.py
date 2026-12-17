@@ -353,6 +353,7 @@ class QuadSystemReduction:
     def __repr__(self, *args, **kwds):
         return QuadSystemReduction(self._origin_map.__repr__(*args, **kwds), self._quad_system.__repr__(*args, **kwds), self._proj)
 
+    
 
 
 class Geodesic:
@@ -1063,7 +1064,7 @@ class LazyGeodesic:
                 turn_add_at_start(self._turn_sequence, newturn, 1)
 
 
-class StarShapedSpace:
+class OrientedMapUniversalCoverStarShapedSubset:
     r"""
     A star shaped space in the universal covering of a quadsystem.
 
@@ -1080,7 +1081,7 @@ class StarShapedSpace:
 
         """
 
-        self._vertices = [root] # the projection of each vertex of the StarShapedSpace into the quadsystem
+        self._vertices = [root] # the projection of each vertex of the OrientedMapUniversalCoverStarShapedSubset into the quadsystem
         self._quad_system = Q # the underlying quadsystem
         self._inedges = [{}] # for each vertex a dictionary containing the entering edges
         self._outedges = [[]] # for each vertex the list of (at most 2) outedges
@@ -1115,7 +1116,7 @@ class StarShapedSpace:
         Test whether the star shaped space contains the edge ``edge`` at vertex ``vertex``.
         """
         if vertex >= len(self._vertices):
-            raise ValueError(f"there is no vertex {vertex} in the StarShapedSpace")
+            raise ValueError(f"there is no vertex {vertex} in the OrientedMapUniversalCoverStarShapedSubset")
         result = False
         for elt in self._outedges[vertex]:
             if elt[0] == edge:
@@ -1133,7 +1134,7 @@ class StarShapedSpace:
         for elt in self._inedges[vertex]:
             if elt == edge:
                 return self._inedges[vertex][elt]
-        raise ValueError(f"there is no edge {edge} in the StarShapedSpace")
+        raise ValueError(f"there is no edge {edge} in the OrientedMapUniversalCoverStarShapedSubset")
 
         
     def _rotate(self, vertex, edge, turn):
@@ -1143,7 +1144,7 @@ class StarShapedSpace:
         if self.contains_edge(vertex, edge):
             return self._rotate_list[edge][turn]
         else:
-            raise ValueError(f"there is no edge {edge} in the StarShapedSpace")
+            raise ValueError(f"there is no edge {edge} in the OrientedMapUniversalCoverStarShapedSubset")
 
     def turn(self, vertex, edge):
         r"""

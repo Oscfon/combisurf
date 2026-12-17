@@ -359,7 +359,7 @@ def test_canonical():
 
 def test_star_shaped_space():
     from combisurf import OrientedMap
-    from combisurf import QuadSystem, StarShapedSpace
+    from combisurf import QuadSystem, OrientedMapUniversalCoverStarShapedSubset
     from array import array
     
     m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
@@ -367,8 +367,8 @@ def test_star_shaped_space():
     coforest = array('i', [-1, 9])
     q = m.quad_system(forest=forest, coforest=coforest, relabel=True)
     q = QuadSystem(vp=q._vp)
-    s0 = StarShapedSpace(q, 0)
-    s1 = StarShapedSpace(q, 1)
+    s0 = OrientedMapUniversalCoverStarShapedSubset(q, 0)
+    s1 = OrientedMapUniversalCoverStarShapedSubset(q, 1)
 
     assert s0._vertices == [0]
     assert s0._quad_system == s1._quad_system == q
@@ -382,7 +382,7 @@ def test_star_shaped_space():
     assert s0.contains_edge(1, 9)
     assert not s0.contains_edge(1, 11)
     assert not s0.contains_edge(3, 8)
-    with pytest.raises(ValueError, match="there is no vertex 4 in the StarShapedSpace"):
+    with pytest.raises(ValueError, match="there is no vertex 4 in the OrientedMapUniversalCoverStarShapedSubset"):
         s0.contains_edge(4, 3)
 
     assert s0.insert_edge(1, 13) == 4

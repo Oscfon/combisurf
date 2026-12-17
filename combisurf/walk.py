@@ -26,7 +26,7 @@ This module introduce one class: :class:`Walk`.
 # TODO : Mettre les notations cohérentes avec oriented map : possibilité de string et 2i -> i // 2i+1 -> ~i
 
 
-from combisurf import OrientedMap, QuadSystem, Geodesic, StarShapedSpace, QuadSystemReduction
+from combisurf import OrientedMap, QuadSystem, Geodesic, OrientedMapUniversalCoverStarShapedSubset, QuadSystemReduction
 from combisurf.word import word_is_factor, word_string, word_init
 
 class Walk:
@@ -149,7 +149,7 @@ class Walk:
         if edge_to_vertex is None:
             edge_to_vertex = self._oriented_map.half_edge_to_vertex()
 
-        star = StarShapedSpace(quad_system_reduction._quad_system, 0) # quad_system._proj()[e] always starts on vertex 0
+        star = OrientedMapUniversalCoverStarShapedSubset(quad_system_reduction._quad_system, 0) # quad_system._proj()[e] always starts on vertex 0
         seen_value = {} 
         previous_vertex = 0
         first_values = (0, edge_to_vertex[self._word[0]])
