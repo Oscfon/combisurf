@@ -27,6 +27,7 @@ This module introduced two classes: :class:`QuadSystem` and :class:`Geodesic`.
 from combisurf import OrientedMap
 from collections import deque
 from combisurf.permutation import perm_cycles_to_string, perm_cycles
+from array import array
 
 
 def turn_remove_at_end(s):
