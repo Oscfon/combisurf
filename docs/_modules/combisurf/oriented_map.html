@@ -2937,7 +2937,7 @@
 
 <div class="viewcode-block" id="OrientedMap.quad_system">
 <a class="viewcode-back" href="../../oriented_map.html#combisurf.oriented_map.OrientedMap.quad_system">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">quad_system</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">forest</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">coforest</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">relabel</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">mapping</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">quad_system</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">forest</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">coforest</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">relabel</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">mapping</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Return the quad system of this map for the given forest and coforest.</span>
 
@@ -3024,8 +3024,8 @@
 <span class="sd">            [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 20, 21, 22, 23, 26, 27]</span>
 <span class="sd">            sage: list(m.quad_system(relabel=True).half_edges())</span>
 <span class="sd">            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]</span>
-<span class="sd">            sage: q, proj = m.quad_system(relabel=True, mapping=True)</span>
-<span class="sd">            sage: all(x in list(q.half_edges()) for p in proj for x in p)</span>
+<span class="sd">            sage: qred = m.quad_system(relabel=True, mapping=True)</span>
+<span class="sd">            sage: all(x in list(q.half_edges()) for p in qred._proj for x in p)</span>
 <span class="sd">            True</span>
 
 <span class="sd">        .. SEEALSO::</span>
@@ -3060,6 +3060,7 @@
 <span class="sd">        identified with and a single pass with path compression resolves the</span>
 <span class="sd">        whole forest of links at the end, so that the method is linear.</span>
 <span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">combisurf</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuadSystem</span><span class="p">,</span> <span class="n">QuadSystemReduction</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_folded_edge</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"quad_system is not implemented on a map with a folded edge"</span><span class="p">)</span>
 
@@ -3175,10 +3176,7 @@
             <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nq</span><span class="p">):</span>
                 <span class="k">if</span> <span class="n">qfp</span><span class="p">[</span><span class="n">y</span><span class="p">]</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
                     <span class="n">fp_new</span><span class="p">[</span><span class="n">relabelling</span><span class="p">[</span><span class="n">y</span><span class="p">]]</span> <span class="o">=</span> <span class="n">relabelling</span><span class="p">[</span><span class="n">qfp</span><span class="p">[</span><span class="n">y</span><span class="p">]]</span>
-            <span class="n">quad</span> <span class="o">=</span> <span class="n">OrientedMap</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="n">fp_new</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="n">check</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">mutable</span><span class="p">:</span>
-            <span class="n">quad</span><span class="o">.</span><span class="n">set_immutable</span><span class="p">()</span>
+            <span class="n">quad</span> <span class="o">=</span> <span class="n">QuadSystem</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="n">fp_new</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="n">check</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">mapping</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">quad</span>
@@ -3200,7 +3198,10 @@
                 <span class="n">proj</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">array</span><span class="p">(</span><span class="s1">'i'</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]))</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">proj</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">array</span><span class="p">(</span><span class="s1">'i'</span><span class="p">,</span> <span class="p">[</span><span class="n">relabelling</span><span class="p">[</span><span class="n">a</span><span class="p">],</span> <span class="n">relabelling</span><span class="p">[</span><span class="n">b</span><span class="p">]]))</span>
-        <span class="k">return</span> <span class="n">quad</span><span class="p">,</span> <span class="n">proj</span></div>
+        <span class="k">if</span> <span class="n">relabel</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">QuadSystemReduction</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">quad_system</span><span class="o">=</span><span class="n">quad</span><span class="p">,</span> <span class="n">proj</span><span class="o">=</span><span class="n">proj</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="n">check</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">quad</span><span class="p">,</span> <span class="n">proj</span></div>
 
 
 <div class="viewcode-block" id="OrientedMap.geometric_intersection">
