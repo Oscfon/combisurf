@@ -360,6 +360,7 @@ def test_canonical():
 def test_star_shaped_space():
     from combisurf import OrientedMap
     from combisurf import QuadSystem, StarShapedSpace
+    from array import array
     
     m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
     forest = array('i', [-1, 1, 5])

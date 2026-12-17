@@ -35,34 +35,41 @@ class Walk:
         r"""
         Methods:
             _oriented_map: the underlying map
-            _walk: the walk (as an array of half-edges) in oriented_map
+            _word: the walk (as an array of half-edges) in oriented_map
             _mutable: whether the walk is mutable or not
         """
 
         self._oriented_map = oriented_map.copy(mutable=False)
-        self._walk = word_init(walk)
-        if self._walk == walk:
+        self._word = word_init(walk)
+        if self._word == walk:
             # copy the array if walk is already an array
-            self._walk = walk[:]
+            self._word = walk[:]
         if check:
-            self._walk = self._oriented_map._check_walk(self._walk)
+            self._word = self._oriented_map._check_walk(self._word)
         self._mutable = mutable
             
 
     def _check(self):
-        self._oriented_map._check_walk(self._walk)
+        self._oriented_map._check_walk(self._word)
 
     def __repr__(self):
-        return f"Walk({self._oriented_map}, {word_string(self._walk, edge_like=False)})"
+        return f"Walk({self._oriented_map}, {word_string(self._word, edge_like=False)})"
     
     def __eq__(self, other):
-        return (self._oriented_map == other._oriented_map) and (self._walk == other._walk)
+        return (self._oriented_map == other._oriented_map) and (self._word == other._word)
 
     def __len__(self):
-        return len(self._walk)
+        return len(self._word)
 
     def __iter__(self):
-        yield from self._walk
+        yield from self._word
+
+    def is_closed(self):
+        if not self._word:
+            return True
+        start = self._word[0]
+        end = self._oriented_map._ep(self._word[-1])
+        return self._oriented_map.half_edge_to_vertex(start) == self._oriented_map.half_edge_to_vertex(end)
 
     def geodesic(self, quad_system_reduction=None):
         
@@ -72,13 +79,12 @@ class Walk:
             quad_system_reduction = QuadSystemReduction(self._oriented_map, quad_system, proj)
         
         geodesic = Geodesic(quad_system_reduction._quad_system)
-        for e in self._walk:
+        for e in self._word:
             for f in quad_system_reduction._proj[e]:
                 geodesic.add_edge(f)
         geodesic.origin_simplification()
         geodesic.canonical()
         return geodesic
-    
 
     def is_homotopic(self, other, quad_system_reduction=None):
         r"""
@@ -106,8 +112,8 @@ class Walk:
             raise ValueError("the walks belong to different maps")
 
         m = self._oriented_map
-        m._check_walk(self._walk, closed=True)
-        m._check_walk(other._walk, closed=True)
+        m._check_walk(self._word, closed=True)
+        m._check_walk(other._word, closed=True)
         
         if quad_system_reduction is None:
             Q, proj = self._oriented_map.quad_system(relabel=True, mapping=True)
@@ -132,9 +138,9 @@ class Walk:
         Return whether self lift into a simple walk in the universal covering.
         """
         
-        if not self._walk:
+        if not self._word:
             return True
-        elif len(self._walk)==2 and self._oriented_map._ep(self._walk[0]) == self._walk[1]:
+        elif len(self._word)==2 and self._oriented_map._ep(self._word[0]) == self._word[1]:
             return False
         if quad_system_reduction is None:
             Q, proj = self._oriented_map.quad_system(relabel=True, mapping=True)
@@ -146,17 +152,17 @@ class Walk:
         star = StarShapedSpace(quad_system_reduction._quad_system, 0) # quad_system._proj()[e] always starts on vertex 0
         seen_value = {} 
         previous_vertex = 0
-        first_values = (0, edge_to_vertex[self._walk[0]])
+        first_values = (0, edge_to_vertex[self._word[0]])
         seen_value[first_values] = True
 
-        for i in range(len(self._walk)):
-            edge = self._walk[i]
+        for i in range(len(self._word)):
+            edge = self._word[i]
             for elt in quad_system_reduction._proj[edge]:
                 previous_vertex = star.insert_edge(previous_vertex, elt)
             map_vertex = edge_to_vertex[self._oriented_map._ep(edge)]
             if seen_value.get((previous_vertex, map_vertex)) is None:
                 seen_value[(previous_vertex, map_vertex)] = True
-            elif i == len(self._walk) - 1 and (previous_vertex, map_vertex) == first_values:
+            elif i == len(self._word) - 1 and (previous_vertex, map_vertex) == first_values:
                 return True
             else:
                 return False
